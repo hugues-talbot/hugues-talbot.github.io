@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>html{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>NebulaScope in italiano</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+/* Layout: one reading column of numbered questions under a slim sticky progress bar;
+   each option is a selectable row that shows the wording as the application would print it. */
+:root {
+  --bg: #f2f4f8;
+  --surface: #ffffff;
+  --sunk: #e8ecf3;
+  --fg: #172030;
+  --muted: #56617a;
+  --line: #cfd6e3;
+  --accent: #3346b8;
+  --accent-tint: #e6e9fb;
+  --inuse: #8a5a00;
+  --inuse-tint: #f7ecd2;
+  --ok: #1d6b45;
+  --warn: #8f4a00;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e131b; --surface: #161d29; --sunk: #1e2736; --fg: #e4e9f2; --muted: #9aa6bd;
+    --line: #2f3a4e; --accent: #9aa9ff; --accent-tint: #222b52; --inuse: #e6bb62;
+    --inuse-tint: #3a2f14; --ok: #6fcf9b; --warn: #f0a85a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e131b; --surface: #161d29; --sunk: #1e2736; --fg: #e4e9f2; --muted: #9aa6bd;
+  --line: #2f3a4e; --accent: #9aa9ff; --accent-tint: #222b52; --inuse: #e6bb62;
+  --inuse-tint: #3a2f14; --ok: #6fcf9b; --warn: #f0a85a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--body); font-size: 16px; line-height: 1.5;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; z-index: 10;
+  height: env(safe-area-inset-top, 0px); background: var(--bg);
+}
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.bar-in, .page {
+  max-width: 47rem; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.bar-in {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem;
+  padding-block: 0.55rem; font-size: 0.875rem;
+}
+.bar-name { font-family: var(--display); font-size: 1rem; letter-spacing: 0.01em; margin-right: auto; }
+.count { font-variant-numeric: tabular-nums; color: var(--muted); }
+.count b { color: var(--fg); font-weight: 600; }
+.status { font-weight: 500; color: var(--muted); }
+.status[data-kind="ok"] { color: var(--ok); }
+.status[data-kind="warn"] { color: var(--warn); }
+.page { padding-block: 2rem 4rem; display: flex; flex-direction: column; gap: 2.5rem; }
+h1 {
+  font-family: var(--display); font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.1;
+  margin: 0; text-wrap: balance;
+}
+.intro { display: flex; flex-direction: column; gap: 0.9rem; max-width: 40rem; }
+.intro p { margin: 0; }
+.legend { color: var(--muted); font-size: 0.9375rem; }
+h2.group {
+  font-family: var(--display); font-size: 1.35rem; margin: 0; padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--fg);
+}
+.group-note { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.9375rem; max-width: 40rem; }
+.questions { display: flex; flex-direction: column; gap: 2.25rem; margin-top: 1.5rem; }
+.q { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.q-head { display: flex; align-items: baseline; gap: 0.6rem; }
+.q-num {
+  font-family: var(--mono); font-size: 0.8125rem; color: var(--muted);
+  font-variant-numeric: tabular-nums; flex: none;
+}
+.q-term { font-family: var(--display); font-size: 1.3rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+.q-context { margin: 0; color: var(--muted); font-size: 0.9375rem; max-width: 40rem; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.opts { display: flex; flex-direction: column; gap: 0.5rem; }
+.opt {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.2rem 0.7rem; align-items: start;
+  padding: 0.7rem 0.85rem; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
+}
+.opt:hover { border-color: var(--muted); }
+.opt:has(input[type="radio"]:checked) { border-color: var(--accent); background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent); }
+.opt:has(input[type="radio"]:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt input[type="radio"] { margin: 0.3rem 0 0; width: 1rem; height: 1rem; accent-color: var(--accent); }
+.opt-body { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.opt-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; }
+.word { font-weight: 600; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.tag {
+  font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--inuse); background: var(--inuse-tint); padding: 0.1rem 0.4rem; border-radius: 3px;
+}
+.opt-desc { color: var(--muted); font-size: 0.875rem; }
+.samples { list-style: none; margin: 0.1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.samples li {
+  font-size: 0.9375rem; padding: 0.15rem 0.5rem; background: var(--sunk); border-radius: 3px;
+  width: fit-content; max-width: 100%; overflow-wrap: anywhere;
+}
+.opt:has(input[type="radio"]:checked) .samples li { background: var(--surface); }
+input[type="text"], textarea {
+  font: inherit; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 5px; padding: 0.45rem 0.6rem; width: 100%; min-width: 0;
+}
+input[type="text"]:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.8; }
+.note { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.6rem; font-size: 0.875rem; color: var(--muted); }
+.note input { font-size: 0.9375rem; }
+.checks { display: flex; flex-direction: column; margin-top: 1rem; border-top: 1px solid var(--line); }
+.check {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.4rem 1rem; align-items: center;
+  padding: 0.8rem 0; border-bottom: 1px solid var(--line);
+}
+.check-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.check-it { font-weight: 600; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.check-en { color: var(--muted); font-size: 0.875rem; }
+.check-en code { font-family: var(--mono); font-size: 0.8125rem; color: var(--fg); }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--surface); }
+.seg label { padding: 0.35rem 0.8rem; font-size: 0.875rem; font-weight: 500; cursor: pointer; color: var(--muted); }
+.seg label + label { border-left: 1px solid var(--line); }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { background: var(--accent-tint); color: var(--accent); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.check-change { grid-column: 1 / -1; }
+@media (max-width: 30rem) {
+  .check { grid-template-columns: minmax(0, 1fr); }
+  .seg { width: fit-content; }
+  .note { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+}
+.finish { display: flex; flex-direction: column; gap: 0.9rem; }
+.finish p { margin: 0; max-width: 40rem; }
+#summary { font-family: var(--mono); font-size: 0.8125rem; line-height: 1.5; min-height: 14rem; resize: vertical; background: var(--sunk); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+button {
+  font: inherit; font-weight: 600; color: var(--surface); background: var(--accent);
+  border: 0; border-radius: 5px; padding: 0.55rem 1.1rem; cursor: pointer;
+}
+button:hover, .btn:hover { filter: brightness(1.08); }
+.btn {
+  display: inline-block; font-weight: 600; text-decoration: none; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 5px; padding: 0.5rem 1.05rem;
+}
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copied { color: var(--ok); font-weight: 500; font-size: 0.9375rem; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <span class="bar-name">NebulaScope in italiano</span>
+    <span class="count" id="count"></span>
+    <span class="status" id="status" role="status">Connecting…</span>
+  </div>
+</div>
+
+<main class="page">
+  <header class="intro">
+    <h1>Thirteen wording choices for the Italian interface</h1>
+    <p>NebulaScope has an Italian interface since version 0.98.1: Preferenze, Lingua, Italiano. Thirteen terms are still a proposal. For each one, pick the wording an Italian astronomer would expect to read in a program, or write your own.</p>
+    <p class="legend">The option tagged <span class="tag">in use</span> is what the application prints today. The grey lines under each option are strings as they would appear on screen. Answers are recorded as you select them.</p>
+  </header>
+
+  <section aria-labelledby="g-open">
+    <h2 class="group" id="g-open">Open questions</h2>
+    <div class="questions" id="questions"></div>
+  </section>
+
+  <section aria-labelledby="g-checks">
+    <h2 class="group" id="g-checks">Quick checks</h2>
+    <p class="group-note">Twelve translations that were never questioned but that a native reader should see once. Mark each as fine, or change it.</p>
+    <div class="checks" id="checks"></div>
+  </section>
+
+  <section aria-labelledby="g-general">
+    <h2 class="group" id="g-general">Anything else</h2>
+    <p class="group-note">A string that reads wrong in the application, a term missing here, a general remark on tone.</p>
+    <p style="margin: 0.8rem 0 0"><textarea id="general-text" rows="4" aria-label="General remarks" placeholder="Write in Italian or English"></textarea></p>
+  </section>
+
+  <section class="finish" aria-labelledby="g-finish">
+    <h2 class="group" id="g-finish">Your answers</h2>
+    <p id="finish-note">This is the full list of answers as text. If the top bar does not say that answers are saved online, copy this text and send it by email.</p>
+    <textarea id="summary" readonly aria-label="Answers as text"></textarea>
+    <div class="row">
+      <button type="button" id="copy">Copy answers</button>
+      <a class="btn" id="mail" href="mailto:" hidden>Open an email with the answers</a>
+      <span class="copied" id="copied" role="status" hidden>Copied</span>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var QUESTIONS = [
+    { id: "q1", term: "Voice of instructions and messages",
+      context: "Menu commands are imperatives in both cases (Apri…, Salva). The question is how the application speaks when it asks the user to do something, in dialogs and in the status line.",
+      options: [
+        { id: "tu", word: "Informal imperative", desc: "The application addresses the user as tu.", inUse: true,
+          samples: ["Scegli le due immagini.", "Fai clic su un dettaglio (stella) in una vista, poi sullo stesso dettaglio nell'altra.", "Carica prima nell'elenco l'immagine senza stelle e l'immagine solo stelle."] },
+        { id: "inf", word: "Impersonal infinitive", desc: "No person is addressed.",
+          samples: ["Scegliere le due immagini.", "Fare clic su un dettaglio (stella) in una vista, poi sullo stesso dettaglio nell'altra.", "Caricare prima nell'elenco l'immagine senza stelle e l'immagine solo stelle."] }
+      ] },
+    { id: "q2", term: "The keep mark of the image list",
+      context: "Every image in the list has a tick box. A ticked image is one to keep. Commands then move or remove the ticked ones or the unticked ones, which is how a night of frames gets sorted. It is a mark on an item, not a filter that is on or off. Spuntata was judged too informal for a program.",
+      options: [
+        { id: "contrassegno", word: "contrassegnata", desc: "A mark placed on the image.", inUse: true,
+          samples: ["Contrassegna le selezionate (3)", "Togli il contrassegno alle selezionate (3)", "Sposta le contrassegnate in…", "Sposta le non contrassegnate in…", "12 immagini con contrassegno (da tenere)"] },
+        { id: "marcata", word: "marcata", desc: "Shorter, closer to the English mark.",
+          samples: ["Marca le selezionate (3)", "Togli la marcatura alle selezionate (3)", "Sposta le marcate in…", "Sposta le non marcate in…", "12 immagini marcate (da tenere)"] },
+        { id: "spuntata", word: "spuntata", desc: "The everyday word for a ticked box.",
+          samples: ["Spunta le selezionate (3)", "Togli la spunta alle selezionate (3)", "Sposta le spuntate in…", "Sposta le non spuntate in…", "12 immagini spuntate (da tenere)"] },
+        { id: "datenere", word: "da tenere / da scartare", desc: "Name what the mark means and never name the mark.",
+          samples: ["Segna le selezionate come da tenere (3)", "Segna le selezionate come da scartare (3)", "Sposta le immagini da tenere in…", "Sposta le immagini da scartare in…", "12 immagini da tenere"] }
+      ] },
+    { id: "q3", term: "Image or frame",
+      context: "English says image in most places and frame in the sorting commands, as in Move Frames, where the items are the single exposures of a night.",
+      options: [
+        { id: "immagine", word: "immagine everywhere", desc: "One word throughout the interface.", inUse: true,
+          samples: ["Sposta le immagini", "12 immagini spostate in «scarti»"] },
+        { id: "frame", word: "frame in the sorting commands", desc: "Left in English, as in light frame.",
+          samples: ["Sposta i frame", "12 frame spostati in «scarti»"] }
+      ] },
+    { id: "q4", term: "FITS header",
+      context: "The block of keywords at the start of a FITS file. The application shows it in a panel and reads the Bayer pattern from it.",
+      options: [
+        { id: "intestazione", word: "intestazione", desc: "", inUse: true,
+          samples: ["Rilevamento automatico (intestazione)", "Intestazione FITS"] },
+        { id: "header", word: "header", desc: "Left in English.",
+          samples: ["Rilevamento automatico (header)", "Header FITS"] }
+      ] },
+    { id: "q5", term: "Position angle, short form",
+      context: "The PSF measurement prints the orientation of elongated stars next to FWHM and eccentricity. French uses AP for angle de position.",
+      options: [
+        { id: "AP", word: "AP", desc: "Angolo di posizione.", inUse: true,
+          samples: ["FWHM 2,41″ · ecc 0,31 · AP 127°"] },
+        { id: "PA", word: "PA", desc: "The international abbreviation.",
+          samples: ["FWHM 2,41″ · ecc 0,31 · PA 127°"] }
+      ] },
+    { id: "q6", term: "Sidecar file",
+      context: "A small file saved next to the image. It holds the annotations and the display settings, so the image itself is never modified.",
+      options: [
+        { id: "sidecar", word: "file sidecar", desc: "Left in English.", inUse: true,
+          samples: ["Quello è il file sidecar predefinito dell'immagine.", "2 immagini non avevano un file sidecar in cui salvare"] },
+        { id: "associato", word: "file associato", desc: "",
+          samples: ["Quello è il file associato predefinito dell'immagine.", "2 immagini non avevano un file associato in cui salvare"] }
+      ] },
+    { id: "q7", term: "Bias, as in DS9 contrast and bias",
+      context: "Dragging the mouse over the image changes contrast and bias, as in SAOImage DS9. Here bias shifts the colour scale along the data range. It is not the bias frame of calibration.",
+      options: [
+        { id: "bias", word: "bias", desc: "Left in English, as DS9 users know it.", inUse: true,
+          samples: ["contrasto 1,40 · bias 0,52", "Contrasto e bias con il mouse (scala DS9)"] },
+        { id: "scostamento", word: "scostamento", desc: "",
+          samples: ["contrasto 1,40 · scostamento 0,52", "Contrasto e scostamento con il mouse (scala DS9)"] }
+      ] },
+    { id: "q8", term: "Match Views",
+      context: "With two images side by side, the user clicks the same star in each view. The views then pan and zoom together so that the same features stay under the cursor.",
+      options: [
+        { id: "abbina", word: "Abbina le viste", desc: "", inUse: true,
+          samples: ["Abbina le viste: scegli un dettaglio", "Abbinamento: aggiungi una seconda coppia (scala+rotazione)", "Abbinamento annullato"] },
+        { id: "allinea", word: "Allinea le viste", desc: "",
+          samples: ["Allinea le viste: scegli un dettaglio", "Allineamento: aggiungi una seconda coppia (scala+rotazione)", "Allineamento annullato"] }
+      ] },
+    { id: "q9", term: "Box annotation",
+      context: "One of the four shapes drawn on an image, beside ellipse, line and text. It is the box of a DS9 region file.",
+      options: [
+        { id: "riquadro", word: "riquadro", desc: "", inUse: true,
+          samples: ["Ellisse · Riquadro · Linea · Testo", "Annotazione a riquadro", "Annulla aggiunta di un riquadro"] },
+        { id: "rettangolo", word: "rettangolo", desc: "",
+          samples: ["Ellisse · Rettangolo · Linea · Testo", "Annotazione rettangolare", "Annulla aggiunta di un rettangolo"] }
+      ] },
+    { id: "q10", term: "Plate solution",
+      context: "The astrometric calibration stored in the file, the WCS, which lets the application show AR/Dec under the cursor.",
+      options: [
+        { id: "soluzione", word: "soluzione astrometrica", desc: "", inUse: true,
+          samples: ["questa immagine non ha una soluzione astrometrica", "La sovrapposizione Gaia richiede una soluzione astrometrica"] },
+        { id: "calibrazione", word: "calibrazione astrometrica", desc: "",
+          samples: ["questa immagine non ha una calibrazione astrometrica", "La sovrapposizione Gaia richiede una calibrazione astrometrica"] },
+        { id: "platesolving", word: "plate solving", desc: "Left in English.",
+          samples: ["questa immagine non ha il plate solving", "La sovrapposizione Gaia richiede il plate solving"] }
+      ] },
+    { id: "q11", term: "Starless and stars-only images",
+      context: "The two halves of an image after star removal: the nebula without its stars, and the stars alone.",
+      options: [
+        { id: "senza", word: "senza stelle / solo stelle", desc: "", inUse: true,
+          samples: ["Immagine senza stelle:", "Immagine solo stelle:", "Aggiungi anche il complemento solo stelle"] },
+        { id: "starless", word: "starless / stars-only", desc: "Left in English, as in StarNet and StarXTerminator.",
+          samples: ["Immagine starless:", "Immagine stars-only:", "Aggiungi anche il complemento stars-only"] }
+      ] },
+    { id: "q12", term: "Quotation marks around file names",
+      context: "Messages quote file names and command names.",
+      options: [
+        { id: "caporali", word: "«nome»", desc: "Caporali, without inner spaces.", inUse: true,
+          samples: ["«M31_Ha.fits» è 4144×2822", "Raggio del marcatore di «Annota qui»"] },
+        { id: "alte", word: "“nome”", desc: "Virgolette alte.",
+          samples: ["“M31_Ha.fits” è 4144×2822", "Raggio del marcatore di “Annota qui”"] }
+      ] },
+    { id: "q13", term: "Delivered by proxy",
+      context: "The application can deconvolve a starless image to a target PSF. It cannot measure the result there, since there are no stars left, so it applies the same filter to the version with stars and measures that one. The report then says the PSF was delivered by proxy on that image.",
+      options: [
+        { id: "sostituto", word: "tramite un sostituto", desc: "", inUse: true,
+          samples: ["PSF ottenuta sul sostituto", "FWHM 2,00″ (tramite il sostituto «M31.fits»)"] },
+        { id: "procura", word: "per procura", desc: "Close to the French par procuration.",
+          samples: ["PSF ottenuta per procura", "FWHM 2,00″ (per procura su «M31.fits»)"] },
+        { id: "indiretta", word: "per via indiretta", desc: "",
+          samples: ["PSF verificata per via indiretta", "FWHM 2,00″ (per via indiretta, su «M31.fits»)"] },
+        { id: "proxy", word: "proxy", desc: "Left in English.",
+          samples: ["PSF ottenuta sul proxy", "FWHM 2,00″ (tramite il proxy «M31.fits»)"] }
+      ] }
+  ];
+
+  var CHECKS = [
+    { id: "c-redo", it: "Ripristina", en: "Redo", where: "Edit menu, under Annulla" },
+    { id: "c-mid", it: "Nero / Medi / Bianco", en: "Black / Mid / White", where: "the three histogram handles" },
+    { id: "c-vibrance", it: "Vividezza", en: "Vibrance", where: "colour adjustment, beside Saturazione" },
+    { id: "c-clip", it: "taglio", en: "clip", where: "pixels cut to pure black or pure white" },
+    { id: "c-flip", it: "Rifletti orizzontalmente", en: "Flip Horizontal", where: "Image menu" },
+    { id: "c-platescale", it: "scala dell'immagine", en: "plate scale", where: "arcsec per pixel" },
+    { id: "c-rebased", it: "soluzione astrometrica riallineata", en: "plate solution rebased", where: "after a crop, the solution is moved to the new origin" },
+    { id: "c-target", it: "Deconvolvi verso una PSF obiettivo…", en: "Deconvolve to Target PSF…", where: "Tools menu" },
+    { id: "c-prior", it: "a priori di rumore", en: "noise prior", where: "regularization of the deconvolution" },
+    { id: "c-cores", it: "nuclei stellari saturi", en: "saturated cores", where: "of bright stars" },
+    { id: "c-feather", it: "con sfumatura", en: "feathered", where: "soft edge of a filled region" },
+    { id: "c-preset", it: "preimpostazione", en: "preset", where: "channel combination, for example SHO or HOO" }
+  ];
+
+  var KNOWN = {};
+  QUESTIONS.forEach(function (q) { KNOWN[q.id] = "q"; });
+  CHECKS.forEach(function (c) { KNOWN[c.id] = "c"; });
+  KNOWN.general = "g";
+
+  var LS_KEY = "nebulascope-it-review-v1";
+  /* True on an ordinary web host, where there is no shared store and email links work. */
+  var STANDALONE = !(window.claude && typeof window.claude.use === "function");
+  var state = {};        // id -> { v, text, note, at }
+  var unsynced = {};     // id -> true while a local change is not confirmed online
+  var db = null, col = null;
+  var mode = "boot";     // boot | local | live | slow | readonly
+  var timers = {}, inflight = {}, dirty = {}, retried = {};
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- local draft ---------- */
+  function loadLocal() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+      if (!raw || typeof raw !== "object") return;
+      Object.keys(raw.state || {}).forEach(function (id) {
+        if (KNOWN[id]) state[id] = clean(raw.state[id]);
+      });
+      (raw.unsynced || []).forEach(function (id) { if (KNOWN[id] && state[id]) unsynced[id] = true; });
+    } catch (e) { /* storage unavailable: the page works without it */ }
+  }
+  function saveLocal() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({ state: state, unsynced: Object.keys(unsynced) }));
+    } catch (e) { /* ignore */ }
+  }
+  function clean(d) {
+    d = d || {};
+    return {
+      v: typeof d.v === "string" ? d.v.slice(0, 40) : "",
+      text: typeof d.text === "string" ? d.text.slice(0, 2000) : "",
+      note: typeof d.note === "string" ? d.note.slice(0, 2000) : "",
+      at: typeof d.at === "string" ? d.at.slice(0, 40) : ""
+    };
+  }
+
+  /* ---------- build ---------- */
+  function buildQuestions() {
+    var host = $("questions");
+    QUESTIONS.forEach(function (q, i) {
+      var sec = el("div", "q");
+      var head = el("div", "q-head");
+      head.appendChild(el("span", "q-num", String(i + 1).padStart(2, "0")));
+      var h = el("h3", "q-term", q.term);
+      h.id = q.id + "-term";
+      head.appendChild(h);
+      sec.appendChild(head);
+      sec.appendChild(el("p", "q-context", q.context));
+
+      var fs = el("fieldset", "opts");
+      fs.setAttribute("aria-labelledby", h.id);
+      q.options.forEach(function (o) {
+        var lab = el("label", "opt");
+        var r = el("input");
+        r.type = "radio"; r.name = q.id; r.value = o.id; r.id = q.id + "-" + o.id;
+        r.addEventListener("change", function () { setAnswer(q.id, { v: o.id }, true); });
+        lab.appendChild(r);
+        var body = el("div", "opt-body");
+        var line = el("div", "opt-line");
+        var w = el("span", "word", o.word);
+        w.lang = "it";
+        line.appendChild(w);
+        if (o.inUse) line.appendChild(el("span", "tag", "in use"));
+        if (o.desc) line.appendChild(el("span", "opt-desc", o.desc));
+        body.appendChild(line);
+        var ul = el("ul", "samples");
+        ul.lang = "it";
+        o.samples.forEach(function (s) { ul.appendChild(el("li", null, s)); });
+        body.appendChild(ul);
+        lab.appendChild(body);
+        fs.appendChild(lab);
+      });
+
+      var other = el("label", "opt");
+      var ro = el("input");
+      ro.type = "radio"; ro.name = q.id; ro.value = "other"; ro.id = q.id + "-other";
+      ro.addEventListener("change", function () { setAnswer(q.id, { v: "other" }, true); });
+      other.appendChild(ro);
+      var ob = el("div", "opt-body");
+      var ol = el("div", "opt-line");
+      ol.appendChild(el("span", "word", "Something else"));
+      ob.appendChild(ol);
+      var ot = el("input");
+      ot.type = "text"; ot.id = q.id + "-othertext"; ot.lang = "it";
+      ot.placeholder = "Your wording";
+      ot.setAttribute("aria-label", "Your wording for: " + q.term);
+      ot.addEventListener("input", function () { setAnswer(q.id, { v: "other", text: ot.value }, false); });
+      ob.appendChild(ot);
+      other.appendChild(ob);
+      fs.appendChild(other);
+      sec.appendChild(fs);
+
+      var note = el("label", "note");
+      note.appendChild(el("span", null, "Comment"));
+      var ni = el("input");
+      ni.type = "text"; ni.id = q.id + "-note"; ni.placeholder = "Optional";
+      ni.addEventListener("input", function () { setAnswer(q.id, { note: ni.value }, false); });
+      note.appendChild(ni);
+      sec.appendChild(note);
+      host.appendChild(sec);
+    });
+  }
+
+  function buildChecks() {
+    var host = $("checks");
+    CHECKS.forEach(function (c) {
+      var row = el("div", "check");
+      var txt = el("div", "check-text");
+      var it = el("span", "check-it", c.it);
+      it.lang = "it"; it.id = c.id + "-label";
+      txt.appendChild(it);
+      var en = el("span", "check-en");
+      en.appendChild(el("code", null, c.en));
+      en.appendChild(document.createTextNode(" · " + c.where));
+      txt.appendChild(en);
+      row.appendChild(txt);
+
+      var seg = el("div", "seg");
+      seg.setAttribute("role", "radiogroup");
+      seg.setAttribute("aria-labelledby", it.id);
+      [["ok", "Fine"], ["change", "Change"]].forEach(function (p) {
+        var lab = el("label");
+        var r = el("input");
+        r.type = "radio"; r.name = c.id; r.value = p[0]; r.id = c.id + "-" + p[0];
+        r.addEventListener("change", function () {
+          setAnswer(c.id, { v: p[0] }, true);
+          if (p[0] === "change") $(c.id + "-text").focus();
+        });
+        lab.appendChild(r);
+        lab.appendChild(document.createTextNode(p[1]));
+        seg.appendChild(lab);
+      });
+      row.appendChild(seg);
+
+      var ch = el("div", "check-change");
+      ch.id = c.id + "-change"; ch.hidden = true;
+      var ti = el("input");
+      ti.type = "text"; ti.id = c.id + "-text"; ti.lang = "it";
+      ti.placeholder = "Your wording";
+      ti.setAttribute("aria-label", "Your wording for: " + c.en);
+      ti.addEventListener("input", function () { setAnswer(c.id, { v: "change", text: ti.value }, false); });
+      ch.appendChild(ti);
+      row.appendChild(ch);
+      host.appendChild(row);
+    });
+  }
+
+  /* ---------- state to page ---------- */
+  function setField(id, value) {
+    var f = $(id);
+    if (f && document.activeElement !== f && f.value !== value) f.value = value;
+  }
+  function apply(id) {
+    var s = state[id] || { v: "", text: "", note: "" };
+    var kind = KNOWN[id];
+    if (kind === "g") { setField("general-text", s.text); return; }
+    var radios = document.getElementsByName(id);
+    for (var i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === s.v;
+    if (kind === "q") {
+      setField(id + "-othertext", s.text);
+      setField(id + "-note", s.note);
+    } else {
+      setField(id + "-text", s.text);
+      $(id + "-change").hidden = s.v !== "change";
+    }
+  }
+  function applyAll() { Object.keys(KNOWN).forEach(apply); refresh(); }
+
+  function answered(id) { return !!(state[id] && state[id].v); }
+  function refresh() {
+    var nq = QUESTIONS.filter(function (q) { return answered(q.id); }).length;
+    var nc = CHECKS.filter(function (c) { return answered(c.id); }).length;
+    var count = $("count");
+    count.textContent = "";
+    count.appendChild(el("b", null, nq + " of " + QUESTIONS.length));
+    count.appendChild(document.createTextNode(" questions · "));
+    count.appendChild(el("b", null, nc + " of " + CHECKS.length));
+    count.appendChild(document.createTextNode(" checks"));
+    var text = summaryText();
+    $("summary").value = text;
+    if (STANDALONE) {
+      $("mail").href = "mailto:?subject=" + encodeURIComponent("NebulaScope in italiano: answers") +
+        "&body=" + encodeURIComponent(text);
+    }
+    showStatus();
+  }
+
+  function summaryText() {
+    var out = ["NebulaScope, Italian interface: review answers", ""];
+    QUESTIONS.forEach(function (q, i) {
+      var s = state[q.id];
+      var a = "(no answer)";
+      if (s && s.v === "other") a = "other: " + (s.text || "(empty)");
+      else if (s && s.v) {
+        var o = q.options.filter(function (x) { return x.id === s.v; })[0];
+        a = o ? o.word + (o.inUse ? "  [keep, in use]" : "  [change]") : s.v;
+      }
+      out.push((i + 1) + ". " + q.term + ": " + a);
+      if (s && s.note) out.push("   comment: " + s.note);
+    });
+    out.push("", "Quick checks");
+    CHECKS.forEach(function (c) {
+      var s = state[c.id];
+      var a = "(no answer)";
+      if (s && s.v === "ok") a = "fine";
+      else if (s && s.v === "change") a = "change to: " + (s.text || "(empty)");
+      out.push("- " + c.en + " = " + c.it + ": " + a);
+    });
+    var g = state.general;
+    if (g && g.text) out.push("", "General remarks", g.text);
+    return out.join("\n");
+  }
+
+  function showStatus() {
+    var st = $("status"), text, kind = "";
+    var pending = Object.keys(unsynced).length > 0;
+    if (mode === "boot") text = "Connecting…";
+    else if (mode === "live") {
+      if (pending) text = "Saving…";
+      else { text = "Answers saved online"; kind = "ok"; }
+    } else if (mode === "slow") { text = "Online saving not reached yet. Kept in this browser"; kind = "warn"; }
+    else if (STANDALONE) text = "Kept in this browser. Send the answers from the bottom of the page";
+    else { text = "Not saved online. Copy the answers at the bottom"; kind = "warn"; }
+    st.textContent = text;
+    if (kind) st.setAttribute("data-kind", kind); else st.removeAttribute("data-kind");
+    $("finish-note").textContent = (mode === "live")
+      ? "This is the full list of answers as text. They are also saved online, so nothing needs to be sent."
+      : STANDALONE
+        ? "This is the full list of answers as text. They are kept in this browser only. When you finish, open an email that already contains them, or copy the text and send it."
+        : "This is the full list of answers as text. They are kept in this browser only: copy this text and send it by email.";
+  }
+
+  /* ---------- answers ---------- */
+  function setAnswer(id, patch, immediate) {
+    var cur = state[id] || { v: "", text: "", note: "", at: "" };
+    var next = clean({
+      v: patch.v != null ? patch.v : cur.v,
+      text: patch.text != null ? patch.text : cur.text,
+      note: patch.note != null ? patch.note : cur.note,
+      at: new Date().toISOString()
+    });
+    state[id] = next;
+    unsynced[id] = true;
+    saveLocal();
+    apply(id);
+    refresh();
+    scheduleWrite(id, immediate ? 0 : 800);
+  }
+
+  function scheduleWrite(id, delay) {
+    if (!col || mode === "readonly" || mode === "local") return;
+    clearTimeout(timers[id]);
+    timers[id] = setTimeout(function () { flush(id); }, delay);
+  }
+
+  function flush(id) {
+    if (!col || mode === "readonly") return;
+    if (inflight[id]) { dirty[id] = true; return; }
+    var body = clean(state[id]);
+    inflight[id] = true;
+    col.doc(id).set(body).then(function () {
+      retried[id] = false;
+      if (state[id] && state[id].at === body.at) { delete unsynced[id]; saveLocal(); }
+    }, function (e) {
+      var code = e && e.code;
+      if (code === "unavailable" && !retried[id]) {
+        retried[id] = true;
+        dirty[id] = true;
+        return new Promise(function (res) { setTimeout(res, 1500 + Math.random() * 1500); });
+      }
+      mode = "readonly";
+    }).then(function () {
+      inflight[id] = false;
+      if (dirty[id]) { dirty[id] = false; flush(id); }
+      showStatus();
+    });
+  }
+
+  /* ---------- shared store ---------- */
+  function connect() {
+    if (!window.claude || typeof window.claude.use !== "function") { mode = "local"; showStatus(); return; }
+    window.claude.use("db").then(function (ns) {
+      if (!ns) { mode = "local"; showStatus(); return; }
+      db = ns;
+      col = db.collection("answers");
+      var first = true;
+      var slow = setTimeout(function () { if (mode === "boot") { mode = "slow"; showStatus(); } }, 10000);
+      col.onSnapshot(function (snap) {
+        var seen = {};
+        snap.docs.forEach(function (d) {
+          var id = d.id;
+          if (!KNOWN[id]) return;
+          seen[id] = true;
+          if (unsynced[id]) return;
+          var data = d.data();
+          if (data) state[id] = clean(data);
+        });
+        if (!snap.metadata.fromCache) {
+          clearTimeout(slow);
+          Object.keys(state).forEach(function (id) {
+            if (!seen[id] && !unsynced[id]) delete state[id];
+          });
+          if (mode !== "readonly") mode = "live";
+          if (first) {
+            first = false;
+            Object.keys(unsynced).forEach(function (id) { scheduleWrite(id, 0); });
+          }
+        }
+        saveLocal();
+        applyAll();
+      }, function () {
+        clearTimeout(slow);
+        mode = "readonly";
+        showStatus();
+      });
+    }, function () { mode = "local"; showStatus(); });
+  }
+
+  /* ---------- start ---------- */
+  buildQuestions();
+  buildChecks();
+  $("general-text").addEventListener("input", function () {
+    setAnswer("general", { v: "text", text: $("general-text").value }, false);
+  });
+  $("copy").addEventListener("click", function () {
+    var ta = $("summary"), done = $("copied");
+    function shown(msg) { done.textContent = msg; done.hidden = false; setTimeout(function () { done.hidden = true; }, 4000); }
+    function fallback() { ta.focus(); ta.select(); shown("Text selected. Press Ctrl+C or Cmd+C"); }
+    try {
+      navigator.clipboard.writeText(ta.value).then(function () { shown("Copied"); }, fallback);
+    } catch (e) { fallback(); }
+  });
+  if (STANDALONE) $("mail").hidden = false;
+  loadLocal();
+  applyAll();
+  connect();
+})();
+</script>
+</body>
+</html>
